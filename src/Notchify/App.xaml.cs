@@ -219,7 +219,7 @@ public partial class App : Application
             path.CloseFigure();
             using var fill = new System.Drawing.SolidBrush(System.Drawing.Color.White);
             g.FillPath(fill, path);
-            using var dot = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(255, 10, 132, 255));
+            using var dot = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(255, 224, 32, 48));
             g.FillEllipse(dot, 21, 13, 6, 6);
         }
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
