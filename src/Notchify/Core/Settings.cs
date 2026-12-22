@@ -193,6 +193,7 @@ public sealed class BehaviorSettings
     /// <summary>"Dropdown" = Windows Terminal quake window under the notch; "Window" = a normal Terminal window.</summary>
     public string TerminalStyle { get; set; } = "Dropdown";
     public bool SetupComplete { get; set; }
+    public bool MeetingAssistEnabled { get; set; } = true;
 }
 
 public sealed class ModuleEntry

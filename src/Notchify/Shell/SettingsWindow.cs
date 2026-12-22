@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
+using System.Text.Json;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
@@ -49,6 +51,7 @@ public sealed class SettingsWindow : Window
         {
             ("General", Glyphs.Settings, General),
             ("Appearance", Glyphs.Color, Appearance),
+            ("Accessibility", Glyphs.Keyboard, Accessibility),
             ("Features", Glyphs.Apps, Features),
             ("Behaviour", Glyphs.Mouse, Behaviour),
             ("Workspaces", Glyphs.Apps, WorkspacesPage),
@@ -467,6 +470,17 @@ public sealed class SettingsWindow : Window
             Slide("Animation speed", 0.25, 3, () => a.AnimationSpeed, v => a.AnimationSpeed = v, "0.00×"));
     }
 
+    private UIElement Accessibility()
+    {
+        var a = S.Appearance;
+        return Page(
+            Header("Accessibility", "Keyboard access is available throughout the settings and command palette. These options improve motion, text size, and tab naming."),
+            Toggle("Reduce motion (turn off animated transitions)", () => !a.AnimationsEnabled, v => a.AnimationsEnabled = !v, Notch.Shell.ApplySettings),
+            Slide("Text and control size", 0.8, 1.6, () => a.UiScale, v => a.UiScale = v, "0.00×", Notch.Shell.ApplySettings),
+            Choice("Tab labels", new[] { ("Always show names", "Always"), ("Name only the selected tab", "Selected"), ("Icons only", "Never") }, () => a.TabLabels, v => a.TabLabels = v, Notch.Shell.ApplySettings),
+            Note("Use Ctrl+Shift+N to open or close the notch and Ctrl+Shift+Space to open the command palette. High contrast colours can be adjusted under Appearance."));
+    }
+
     // ---------------- Features ----------------
 
     private UIElement Features()
@@ -563,6 +577,7 @@ public sealed class SettingsWindow : Window
                 Notch.Modules.Restart("focus");
             }, hint: "Examples: ms-teams, Zoom, Discord. Leave blank to disable app rules."),
             Header("Manual focus"),
+            Toggle("Enable meeting detection and quick controls", () => b.MeetingAssistEnabled, v => b.MeetingAssistEnabled = v, () => Notch.Modules.Restart("focus")),
             Buttons(
                 Chip("Start 25-minute focus", (_, _) => focus?.StartFocus(25), Glyphs.Moon, accent: true),
                 Chip("End focus", (_, _) => focus?.EndFocus(), Glyphs.Close),
@@ -1350,8 +1365,52 @@ public sealed class SettingsWindow : Window
                 Chip("Project page", (_, _) => Ui.OpenUrl(AppInfo.RepoUrl), Glyphs.Globe),
                 Chip("Open data folder", (_, _) => Ui.OpenUrl(Paths.Root), Glyphs.Folder),
                 Chip("View log", (_, _) => Ui.OpenUrl(Log.FilePath), Glyphs.Document)),
+            Header("Backup & restore", "Back up settings, notes, clipboard history, shelf items, and custom icons. Transient caches are excluded."),
+            Buttons(
+                Chip("Create backup…", (_, _) =>
+                {
+                    var dlg = new SaveFileDialog { Filter = "Notchy backup|*.notchybackup.zip", FileName = $"Notchy-backup-{DateTime.Now:yyyyMMdd}.notchybackup.zip" };
+                    if (dlg.ShowDialog(this) != true) return;
+                    try { BackupService.Create(dlg.FileName); MessageBox.Show(this, "Backup created.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information); }
+                    catch (Exception ex) { Log.Error("backup", ex); MessageBox.Show(this, ex.Message, "Backup failed", MessageBoxButton.OK, MessageBoxImage.Error); }
+                }, Glyphs.Save, accent: true),
+                Chip("Restore backup…", (_, _) =>
+                {
+                    var dlg = new OpenFileDialog { Filter = "Notchy backup|*.notchybackup.zip|ZIP archive|*.zip" };
+                    if (dlg.ShowDialog(this) != true) return;
+                    if (MessageBox.Show(this, "Restore this backup over the current Notchy data? A restart is required.", "Restore backup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                    try { BackupService.Restore(dlg.FileName); MessageBox.Show(this, "Backup restored. Restart Notchy to load the restored settings.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information); }
+                    catch (Exception ex) { Log.Error("restore", ex); MessageBox.Show(this, ex.Message, "Restore failed", MessageBoxButton.OK, MessageBoxImage.Error); }
+                }, Glyphs.Refresh)),
+            Header("Updates"),
+            Buttons(Chip("Check for updates…", async (_, _) => await CheckForUpdatesAsync(), Glyphs.Refresh)),
             Header("Credits", "Lyrics by LRCLIB · Weather by Open-Meteo · Audio via NAudio. Inspired by Notchy for macOS."),
             Note($"© 2026 {AppInfo.Developer}."));
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd($"Notchy/{AppInfo.Version}");
+            using var response = await client.GetAsync("https://api.github.com/repos/RuthvikKarne/notchy/releases/latest");
+            response.EnsureSuccessStatusCode();
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var tag = json.RootElement.GetProperty("tag_name").GetString() ?? "";
+            var url = json.RootElement.GetProperty("html_url").GetString() ?? AppInfo.RepoUrl + "/releases/latest";
+            if (Version.TryParse(tag.TrimStart('v'), out var latest) && Version.TryParse(AppInfo.Version, out var current) && latest > current)
+            {
+                if (MessageBox.Show(this, $"Version {latest} is available. Open the download page?", "Update available", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                    Ui.OpenUrl(url);
+            }
+            else MessageBox.Show(this, $"You’re up to date ({AppInfo.Version}).", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("check updates", ex);
+            MessageBox.Show(this, "Could not check for updates. Check your connection and try again.", AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     // ---------------- Quit ----------------

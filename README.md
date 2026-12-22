@@ -66,6 +66,9 @@ This project was **inspired by [Notchy](https://notchy.dev) for macOS**, but it 
 - **Clock** — 12- or 24-hour, seconds, AM/PM and date style.
 - **Your own icons** — give any Launcher or Shelf item a custom picture.
 - **Settings** — 26 pages, every change previews live, and everything is also in a plain `settings.json` you can edit.
+- **Accessibility** — reduced motion, scalable controls, named tab labels, and keyboard shortcuts.
+- **Backup & restore** — portable settings and user-data backups, with safe restore checks.
+- **Update check** — check the latest GitHub release from About and open its download page.
 
 ### A Home page you design
 - **22 cards** — clock, weather, world clocks, Now Playing, volume & output, brightness, quick toggles, sound & brightness (all-in-one), Bluetooth, battery, reminders, calendar, notes, clipboard, shelf, camera, screen time, Spaces (virtual desktops), open windows, timer, system stats and apps.
@@ -145,6 +148,7 @@ This project was **inspired by [Notchy](https://notchy.dev) for macOS**, but it 
 
 ### For developers
 - **Local API** — `127.0.0.1` only, token-protected, off by default; scripts, CI and shells can show their own islands.
+- **Custom activity SDK** — authenticated HTTP endpoints for scripts and apps to post, update, and clear progress activities; see [PLUGIN_SDK.md](docs/PLUGIN_SDK.md).
 - **Claude Code approvals** — when Claude Code asks for permission, click **Allow** or **Deny** in the notch.
 - **Agent activity** — Claude Code turns with per-turn cost, and Codex turn-complete islands.
 - **AI usage** — Claude Code and Codex from local logs (5-hour windows, tokens, cost, rate limits) and GitHub Copilot quota, with alerts before you hit a limit.
@@ -186,7 +190,7 @@ git commit -m "Describe your changes"
 git push origin main
 ```
 
-Pushing a version tag such as `v0.4.3` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
+Pushing a version tag such as `v0.4.4` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
 
 ## Using it
 

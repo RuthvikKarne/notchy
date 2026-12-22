@@ -273,6 +273,12 @@ public sealed class FocusModule : NotchModule
 
     private void PollMeeting()
     {
+        if (!SettingsStore.Current.Behavior.MeetingAssistEnabled)
+        {
+            _meetingShown = false;
+            Notch.Hub.Remove("meeting-live");
+            return;
+        }
         var hwnd = Notch.Foreground.LastExternal;
         var process = Native.GetProcessName(hwnd) ?? "";
         var title = Native.GetWindowTitle(hwnd);
