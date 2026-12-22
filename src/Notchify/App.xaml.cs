@@ -48,6 +48,8 @@ public partial class App : Application
         Notch.Shell = window;
         MainWindow = window;
         window.Show();
+        if (!SettingsStore.Current.Behavior.AutoCollapse)
+            window.Expand();
 
         // Core services shared by many features.
         Notch.Audio.Start();

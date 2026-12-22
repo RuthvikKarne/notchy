@@ -123,7 +123,7 @@ public sealed class AppearanceSettings
     public double ExpandedHeight { get; set; } = 300;
     public double CornerRadius { get; set; } = 18;
     public double TopOffset { get; set; } = 0;
-    public string AccentColor { get; set; } = "#FF0A84FF";
+    public string AccentColor { get; set; } = "#FFE02030";
     public string BackgroundColor { get; set; } = "#F2000000";
     /// <summary>Glass sheen intensity, 0 (flat black) to 1.</summary>
     public double GlassIntensity { get; set; } = 0.6;
@@ -158,7 +158,7 @@ public sealed class BehaviorSettings
 {
     public bool HoverToOpen { get; set; } = true;
     public int HoverDelayMs { get; set; } = 180;
-    public bool AutoCollapse { get; set; } = true;
+    public bool AutoCollapse { get; set; } = false;
     public int AutoCollapseDelayMs { get; set; } = 450;
     public bool ScrollToSwitchTabs { get; set; } = true;
     public bool ScrollOnPillChangesVolume { get; set; } = true;

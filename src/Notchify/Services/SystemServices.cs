@@ -1,5 +1,9 @@
 using System.Net.NetworkInformation;
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Notchify.Core;
 
@@ -108,17 +112,7 @@ public sealed class BatteryService : ObservableObject
         {
             PowerSourceChanged?.Invoke();
             if (hud.BatteryHud)
-                Notch.Hub.Show(new Island
-                {
-                    Key = "battery",
-                    Glyph = Glyphs.Battery(Percent, PluggedIn),
-                    Title = PluggedIn ? "Charging" : "On battery",
-                    Message = $"{Percent}%",
-                    Accent = PluggedIn ? Ui.Green : Ui.Gray,
-                    Progress = Percent / 100.0,
-                    Priority = IslandPriority.Low,
-                    Duration = TimeSpan.FromSeconds(2.5),
-                });
+                Notch.Hub.Show(CreatePowerIsland());
         }
 
         // Full-charge island: the cue to unplug.
@@ -136,6 +130,69 @@ public sealed class BatteryService : ObservableObject
             Notch.Hub.Notify(Glyphs.Battery(Percent, false), "Low battery", $"{Percent}% remaining", Ui.Red, IslandPriority.High, 6);
         }
         if (PluggedIn || Percent > hud.LowBatteryLevel + 5) _lowNotified = false;
+    }
+
+    private Island CreatePowerIsland()
+    {
+        var accent = PluggedIn ? Ui.Red : Ui.Gray;
+        var icon = new TextBlock
+        {
+            Text = PluggedIn ? "⚡" : "⏻",
+            FontSize = 23,
+            Foreground = accent,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = new ScaleTransform(1, 1),
+        };
+        var scale = (ScaleTransform)icon.RenderTransform;
+        var pulse = new DoubleAnimation(1, PluggedIn ? 1.22 : 0.86, TimeSpan.FromMilliseconds(420))
+        {
+            AutoReverse = true,
+            RepeatBehavior = new RepeatBehavior(2),
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+        };
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, pulse);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, pulse);
+
+        var title = new TextBlock
+        {
+            Text = PluggedIn ? "Charger connected" : "Charger unplugged",
+            FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI"),
+            FontSize = 15,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = Brushes.White,
+        };
+        var detail = new TextBlock
+        {
+            Text = $"{Percent}% · {(PluggedIn ? "charging" : "on battery")}",
+            FontSize = 12,
+            Foreground = new SolidColorBrush(Color.FromArgb(166, 255, 255, 255)),
+            Margin = new Thickness(0, 2, 0, 0),
+        };
+        var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+        labels.Children.Add(title);
+        labels.Children.Add(detail);
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 12, 18, 14), MinWidth = 290 };
+        content.Children.Add(new Border
+        {
+            Width = 42, Height = 42, CornerRadius = new CornerRadius(21),
+            Background = new SolidColorBrush(Color.FromArgb(28, 255, 255, 255)),
+            Child = icon,
+        });
+        content.Children.Add(labels);
+        return new Island
+        {
+            Key = "battery",
+            Glyph = Glyphs.Battery(Percent, PluggedIn),
+            Title = PluggedIn ? "Charging" : "On battery",
+            Message = $"{Percent}%",
+            Accent = accent,
+            Progress = Percent / 100.0,
+            CustomContent = content,
+            Priority = IslandPriority.Low,
+            Duration = TimeSpan.FromSeconds(2.8),
+        };
     }
 }
 

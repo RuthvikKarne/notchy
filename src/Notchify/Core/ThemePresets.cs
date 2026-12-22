@@ -13,7 +13,7 @@ public static class ThemePresets
         new("Ember", "#F2181110", "#F22B1610", 100, "#FFFF9F0A", "Warm charcoal with an amber glow"),
         new("Lime", "#F2111211", "#F21B1F12", 90, "#FFB4E61E", "Near-black with a lime accent"),
         new("Rose", "#F2161012", "#F22A1420", 120, "#FFFF6B9A", "Dark plum with a rose accent"),
-        new("Pure black", "#F2000000", "#F2000000", 90, "#FF0A84FF", "The original flat black"),
+        new("Pure black", "#F2000000", "#F2000000", 90, "#FFE02030", "Pure black with a vivid red accent"),
     };
 
     public static void Apply(ThemePreset t)

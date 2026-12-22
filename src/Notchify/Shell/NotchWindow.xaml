@@ -167,6 +167,7 @@
                                         <ToggleButton x:Name="PinToggle" Style="{StaticResource IconToggle}" Width="28" Height="28" FontSize="13" Content="&#xE718;" ToolTip="Keep open" />
                                         <Button Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="13" Content="&#xE8A7;" ToolTip="Pop out this tab" Click="PopOut_Click" />
                                         <Button Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="13" Content="&#xE713;" ToolTip="Settings" Click="Settings_Click" />
+                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="13" Content="&#xE8BB;" ToolTip="Close notch" Click="CloseNotch_Click" />
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

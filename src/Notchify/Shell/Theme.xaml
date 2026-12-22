@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ============ Palette (AccentBrush / NotchBrush are replaced at runtime from settings) ============ -->
-    <SolidColorBrush x:Key="AccentBrush" Color="#FF0A84FF" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFE02030" />
     <SolidColorBrush x:Key="NotchBrush" Color="#F2000000" />
     <SolidColorBrush x:Key="PanelBrush" Color="#F5141416" />
     <!-- Cards are lit from above: a touch brighter at the top, with a hairline edge that catches the light. -->
@@ -31,8 +31,8 @@
     <SolidColorBrush x:Key="PopupStrokeBrush" Color="#24FFFFFF" />
 
     <!-- Selected tab / sidebar row. Replaced at runtime from Appearance › Tab highlight. -->
-    <SolidColorBrush x:Key="TabTintFillBrush" Color="#290A84FF" />
-    <SolidColorBrush x:Key="TabTintTextBrush" Color="#FF0A84FF" />
+    <SolidColorBrush x:Key="TabTintFillBrush" Color="#29E02030" />
+    <SolidColorBrush x:Key="TabTintTextBrush" Color="#FFE02030" />
 
     <!-- Motion: one feel everywhere. -->
     <Duration x:Key="FastDuration">0:0:0.14</Duration>

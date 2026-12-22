@@ -8,3 +8,7 @@ publish/
 *.DotSettings.user
 .DS_Store
 msix-out/
+.dotnet-home/
+build-always/
+instant-close/
+live-overlay/

@@ -64,7 +64,7 @@ public partial class NotchWindow : Window, INotchShell
         Header.MouseWheel += Header_MouseWheel;
         Header.SizeChanged += Header_SizeChanged;
         PreviewKeyDown += OnPreviewKeyDown;
-        Deactivated += (_, _) => { if (_state == NotchState.Expanded && !_dragging && !_scripted && !CursorOverPill() && PinToggle.IsChecked != true) Collapse(); };
+        Deactivated += (_, _) => _collapseTimer.Stop();
         // Any drag that starts inside the notch (windows between desktops, shelf files, launcher tiles, Home cards…)
         // keeps it open until the drop: during a drag Windows stops reporting that the mouse is over us.
         AddHandler(DragDrop.QueryContinueDragEvent, new QueryContinueDragEventHandler(OnQueryContinueDrag), true);
@@ -697,7 +697,8 @@ public partial class NotchWindow : Window, INotchShell
     {
         if (_dragging || _scripted || CursorOverPill() || _state != NotchState.Expanded) return;
         // Don't yank the panel away while the user is typing in it or a popup (combo box) is open.
-        if (IsActive && Keyboard.FocusedElement is TextBox) return;
+        if (IsActive) return;
+        if (Keyboard.FocusedElement is TextBox) return;
         if (MouseHeld()) return;
         Collapse();
     }
@@ -737,7 +738,7 @@ public partial class NotchWindow : Window, INotchShell
     private void OnClickAnywhere(Native.POINT pt)
     {
         if (_state != NotchState.Expanded) { StopOutsideClickWatch(); return; }
-        if (PinToggle.IsChecked == true || _scripted || _dragging) return;
+        if (!SettingsStore.Current.Behavior.AutoCollapse || PinToggle.IsChecked == true || _scripted || _dragging) return;
         try
         {
             var topLeft = Pill.PointToScreen(new Point(0, 0));
@@ -768,6 +769,8 @@ public partial class NotchWindow : Window, INotchShell
                 break;
         }
     }
+
+    private void CloseNotch_Click(object sender, RoutedEventArgs e) => Collapse();
 
     private void Pill_MouseWheel(object sender, MouseWheelEventArgs e)
     {
