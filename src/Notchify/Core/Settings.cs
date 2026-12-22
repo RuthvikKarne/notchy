@@ -167,7 +167,7 @@ public sealed class BehaviorSettings
 {
     public bool HoverToOpen { get; set; } = true;
     public int HoverDelayMs { get; set; } = 180;
-    public bool AutoCollapse { get; set; } = false;
+    public bool AutoCollapse { get; set; } = true;
     public int AutoCollapseDelayMs { get; set; } = 450;
     public bool ScrollToSwitchTabs { get; set; } = true;
     public bool ScrollOnPillChangesVolume { get; set; } = true;

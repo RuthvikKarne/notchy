@@ -190,7 +190,7 @@ git commit -m "Describe your changes"
 git push origin main
 ```
 
-Pushing a version tag such as `v0.4.4` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
+Pushing a version tag such as `v0.4.5` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
 
 ## Using it
 

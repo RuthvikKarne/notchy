@@ -770,7 +770,15 @@ public partial class NotchWindow : Window, INotchShell
         }
     }
 
-    private void CloseNotch_Click(object sender, RoutedEventArgs e) => Collapse();
+    private void CloseNotch_Click(object sender, RoutedEventArgs e)
+    {
+        _collapseTimer.Stop();
+        _leaveWatch.Stop();
+        StopOutsideClickWatch();
+        _peeking = false;
+        LayoutEditor.IsEditing = false;
+        GoCollapsed(animate: true);
+    }
 
     private void Pill_MouseWheel(object sender, MouseWheelEventArgs e)
     {
