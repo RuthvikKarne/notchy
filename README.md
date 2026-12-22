@@ -2,7 +2,7 @@
   <img src="docs/images/icon.png" width="96" alt="NotchX icon" />
 </p>
 
-<h1 align="center">NotchX</h1>
+<h1 align="center">Notchy</h1>
 
 <p align="center">
   A modern notch-style utility for Windows, inspired by the experience of using a similar app on macOS and extended with features built specifically for Windows.
@@ -153,7 +153,7 @@ This project was **inspired by [Notchy](https://notchy.dev) for macOS**, but it 
 
 ## Download
 
-1. Download **NotchX-win-x64.zip** from the [latest release](https://github.com/Navneet035/NotchX/releases/latest) (or `NotchX-win-arm64.zip` for Windows on ARM).
+1. Download **NotchX-win-x64.zip** from the [latest Notchy release](https://github.com/RuthvikKarne/notchy/releases/latest) (or `NotchX-win-arm64.zip` for Windows on ARM).
 2. Unzip it and run `NotchX.exe` — no installer and no admin rights needed.
 3. Optional: Settings › General › **Start NotchX with Windows**.
 
@@ -168,11 +168,21 @@ Your settings and data are kept in `%APPDATA%\NotchX`.
 On Windows 10 (2004+) or 11:
 
 ```powershell
-git clone https://github.com/Navneet035/NotchX.git
-cd NotchX
+git clone https://github.com/RuthvikKarne/notchy.git
+cd notchy
 .\build.ps1            # installs the .NET 8 SDK if needed, then runs NotchX
 .\build.ps1 -Publish   # builds a single NotchX.exe in .\publish
 ```
+
+To push your changes to this repository:
+
+```powershell
+git add .
+git commit -m "Describe your changes"
+git push origin main
+```
+
+Pushing a version tag such as `v0.4.1` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
 
 ## Using it
 
