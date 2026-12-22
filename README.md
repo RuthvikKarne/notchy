@@ -52,6 +52,8 @@ This project was **inspired by [Notchy](https://notchy.dev) for macOS**, but it 
 - **Hidden from screen capture** with one switch — invisible in OBS, Zoom, Teams and screenshots.
 - **Hides while a game or video is fullscreen.**
 - **Any display** — choose the monitor, notch or floating-pill style, and an offset below a taskbar or bezel.
+- **Focus sessions and activity rules** — start a timed quiet session from the command palette or quiet low-priority islands while selected apps are open.
+- **Meeting helpers** — meeting detection for common Teams, Zoom, and browser meeting titles, plus quick microphone mute and Calendar actions.
 
 ### Make it yours
 - **Size & shape** — width and height (closed and open), corner radius.
@@ -68,6 +70,7 @@ This project was **inspired by [Notchy](https://notchy.dev) for macOS**, but it 
 ### A Home page you design
 - **22 cards** — clock, weather, world clocks, Now Playing, volume & output, brightness, quick toggles, sound & brightness (all-in-one), Bluetooth, battery, reminders, calendar, notes, clipboard, shelf, camera, screen time, Spaces (virtual desktops), open windows, timer, system stats and apps.
 - **Arrange them in the notch** — click ✎, then **+ Add card**; move, resize (width and height), remove or drag cards onto each other.
+- **Workspace presets** — save and restore enabled tabs and Home card layouts for work, study, or gaming.
 - **Or in Settings › Home** — with a live preview of the layout.
 - Cards sit on a 12-column grid; short cards slide in under tall ones, and extra rows scroll.
 
@@ -134,6 +137,7 @@ This project was **inspired by [Notchy](https://notchy.dev) for macOS**, but it 
 - **System stats** — CPU, memory, network and disk with live graphs.
 - **Lock screen** in one click, **keyboard cleaning lock** (60 s, `Ctrl+Esc` unlocks) and a **keystroke HUD** for presentations (password fields are never shown).
 - **Permissions page** — see at a glance whether camera, microphone and location are allowed, with links to fix them.
+- **First-run setup and diagnostics** — choose overlay visibility on first launch and copy a local diagnostic summary when troubleshooting.
 
 <p align="center">
   <img src="docs/images/desktops-v2.png" width="820" alt="The Desktops tab: each virtual desktop with its open windows" />
@@ -182,7 +186,7 @@ git commit -m "Describe your changes"
 git push origin main
 ```
 
-Pushing a version tag such as `v0.4.1` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
+Pushing a version tag such as `v0.4.3` builds self-contained Windows x64 and ARM64 downloads and publishes them as a GitHub Release.
 
 ## Using it
 

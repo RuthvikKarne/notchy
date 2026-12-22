@@ -64,6 +64,8 @@ public partial class App : Application
         Notch.Modules.StartEnabled();
         RegisterHotkeys();
         SetupTray();
+        if (!SettingsStore.Current.Behavior.SetupComplete)
+            new OnboardingWindow().Show();
         ApplyStartup();
         SettingsStore.Changed += () => { RegisterHotkeys(); ApplyStartup(); UpdateTray(); };
 

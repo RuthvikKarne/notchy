@@ -20,6 +20,16 @@ Default port: `9999`.
 
 `glyph` is a [Segoe Fluent Icons](https://learn.microsoft.com/windows/apps/design/style/segoe-fluent-icons-font) character, `accent` a colour like `#FF30D158`, `progress` 0–1.
 
+### Custom activity integrations
+
+Enable **Settings › Developer › Local API**, then send authenticated updates to `/v1/activity`. Re-posting the same ID updates the existing pill activity; `ttlSeconds` removes it automatically when the producer stops refreshing. Delete it explicitly when the work finishes:
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:NOTCHIFY_TOKEN" }
+Invoke-RestMethod http://127.0.0.1:9999/v1/activity -Method Post -Headers $headers -ContentType 'application/json' -Body '{"id":"my-build","title":"Build","detail":"Compiling","progress":0.45,"ttlSeconds":30}'
+Invoke-RestMethod http://127.0.0.1:9999/v1/activity/my-build -Method Delete -Headers $headers
+```
+
 ### curl
 
 ```bash

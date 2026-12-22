@@ -11,6 +11,7 @@ public sealed class AppSettings
     public AppearanceSettings Appearance { get; set; } = new();
     public BehaviorSettings Behavior { get; set; } = new();
     public List<ModuleEntry> Modules { get; set; } = new();
+    public List<WorkspacePreset> Workspaces { get; set; } = new();
     public HudSettings Huds { get; set; } = new();
     public MediaSettings Media { get; set; } = new();
     public WeatherSettings Weather { get; set; } = new();
@@ -76,6 +77,14 @@ public sealed class HomeCard
     public string Type { get; set; } = "";
     public int Cols { get; set; } = 3;
     public int Rows { get; set; } = 2;
+}
+
+/// <summary>A named snapshot of visible modules and the Home card layout.</summary>
+public sealed class WorkspacePreset
+{
+    public string Name { get; set; } = "Workspace";
+    public List<string> EnabledModules { get; set; } = new();
+    public List<HomeCard> HomeCards { get; set; } = new();
 }
 
 public sealed class CaptureSettings
@@ -163,7 +172,7 @@ public sealed class BehaviorSettings
     public bool ScrollToSwitchTabs { get; set; } = true;
     public bool ScrollOnPillChangesVolume { get; set; } = true;
     public bool HideFromScreenCapture { get; set; } = false;
-    public bool HideInFullscreen { get; set; } = true;
+    public bool HideInFullscreen { get; set; } = false;
     public bool ShowTrayIcon { get; set; } = true;
     public bool StartWithWindows { get; set; } = false;
     public string PaletteHotkey { get; set; } = "Ctrl+Shift+Space";
@@ -179,8 +188,11 @@ public sealed class BehaviorSettings
     public List<HomeCard> HomeCards { get; set; } = new();
     /// <summary>Count time per app for the Screen time card. Stays on this PC.</summary>
     public bool TrackScreenTime { get; set; } = true;
+    /// <summary>Suppress low-priority islands while any listed process is running.</summary>
+    public List<string> QuietWhenProcessesRun { get; set; } = new();
     /// <summary>"Dropdown" = Windows Terminal quake window under the notch; "Window" = a normal Terminal window.</summary>
     public string TerminalStyle { get; set; } = "Dropdown";
+    public bool SetupComplete { get; set; }
 }
 
 public sealed class ModuleEntry

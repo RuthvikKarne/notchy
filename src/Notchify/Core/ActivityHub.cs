@@ -106,7 +106,13 @@ public sealed class ActivityHub : ObservableObject
     }
 
     /// <summary>True while a Focus / Do-Not-Disturb mode is on; low-priority islands are suppressed.</summary>
-    public bool QuietMode { get; set; }
+    private bool _systemQuietMode;
+    private bool _manualQuietMode;
+    private bool _ruleQuietMode;
+    public bool QuietMode => _systemQuietMode || _manualQuietMode || _ruleQuietMode;
+    public bool SystemQuietMode { get => _systemQuietMode; set { _systemQuietMode = value; Raise(nameof(QuietMode)); } }
+    public bool ManualQuietMode { get => _manualQuietMode; set { _manualQuietMode = value; Raise(nameof(QuietMode)); } }
+    public bool RuleQuietMode { get => _ruleQuietMode; set { _ruleQuietMode = value; Raise(nameof(QuietMode)); } }
 
     /// <summary>Set by the shell while the user hovers an island so it doesn't vanish under the cursor.</summary>
     public bool HoldCurrent

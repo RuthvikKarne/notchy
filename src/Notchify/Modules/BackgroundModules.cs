@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -243,16 +244,101 @@ public sealed class PrivacyModule : NotchModule
 public sealed class FocusModule : NotchModule
 {
     private readonly FocusMonitor _monitor = new();
+    private readonly DispatcherTimer _manualTimer = new();
+    private readonly DispatcherTimer _rulesTimer = new() { Interval = TimeSpan.FromSeconds(3) };
+    private bool _meetingShown;
     public override string Id => "focus";
     public override string Title => "Focus mode";
     public override string Glyph => Glyphs.Moon;
     public override bool HasTab => false;
     public override string Description => "Shows when Do Not Disturb turns on/off and keeps low-priority islands quiet meanwhile.";
-    protected override void Start() => _monitor.Start();
-    protected override void Stop() => _monitor.Stop();
+    public FocusModule() { _manualTimer.Tick += (_, _) => EndFocus(); _rulesTimer.Tick += (_, _) => { PollRules(); PollMeeting(); }; }
+    protected override void Start() { _monitor.Start(); _rulesTimer.Start(); PollRules(); }
+    protected override void Stop() { _rulesTimer.Stop(); Notch.Hub.RuleQuietMode = false; _manualTimer.Stop(); Notch.Hub.ManualQuietMode = false; _meetingShown = false; Notch.Hub.Remove("manual-focus"); Notch.Hub.Remove("meeting-live"); _monitor.Stop(); }
+
+    private static void PollRules()
+    {
+        var names = SettingsStore.Current.Behavior.QuietWhenProcessesRun;
+        if (names.Count == 0) { Notch.Hub.RuleQuietMode = false; return; }
+        var rules = names.Select(x => Path.GetFileNameWithoutExtension(x.Trim())).Where(x => x.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var active = false;
+        foreach (var process in System.Diagnostics.Process.GetProcesses())
+        {
+            try { if (rules.Contains(process.ProcessName)) { active = true; break; } }
+            catch { }
+            finally { process.Dispose(); }
+        }
+        Notch.Hub.RuleQuietMode = active;
+    }
+
+    private void PollMeeting()
+    {
+        var hwnd = Notch.Foreground.LastExternal;
+        var process = Native.GetProcessName(hwnd) ?? "";
+        var title = Native.GetWindowTitle(hwnd);
+        var meetingTitle = title.Contains("meeting", StringComparison.OrdinalIgnoreCase)
+            || title.Contains("in call", StringComparison.OrdinalIgnoreCase)
+            || title.Contains("Google Meet", StringComparison.OrdinalIgnoreCase)
+            || title.Contains("meet.google.com", StringComparison.OrdinalIgnoreCase);
+        var meetingApp = process.Contains("teams", StringComparison.OrdinalIgnoreCase)
+            || process.Contains("zoom", StringComparison.OrdinalIgnoreCase)
+            || (process.Contains("chrome", StringComparison.OrdinalIgnoreCase) || process.Contains("msedge", StringComparison.OrdinalIgnoreCase)) && meetingTitle;
+        var active = meetingApp && meetingTitle;
+        if (!active)
+        {
+            if (_meetingShown) { _meetingShown = false; Notch.Hub.Remove("meeting-live"); }
+            return;
+        }
+        Notch.Hub.Upsert("meeting-live", a =>
+        {
+            a.Glyph = Notch.Audio.MicMuted ? Glyphs.MicOff : Glyphs.Mic;
+            a.Accent = Notch.Audio.MicMuted ? Ui.Red : Ui.Green;
+            a.Text = "Meeting";
+            a.Detail = $"{process}: {title}";
+            a.Priority = 75;
+            a.OpenTab = "home";
+        });
+        if (_meetingShown) return;
+        _meetingShown = true;
+        Notch.Hub.Show(new Island
+        {
+            Key = "meeting-controls",
+            Glyph = Notch.Audio.MicGlyph,
+            Title = "Meeting detected",
+            Message = "Quick microphone controls",
+            Accent = Ui.Red,
+            Priority = IslandPriority.Normal,
+            Duration = TimeSpan.FromSeconds(5),
+            Actions =
+            {
+                new IslandAction(Notch.Audio.MicMuted ? "Unmute mic" : "Mute mic", () => Notch.Audio.MicMuted = !Notch.Audio.MicMuted, true, Glyphs.MicOff),
+                new IslandAction("Calendar", () => Notch.Shell.OpenTab("calendar"), false, Glyphs.Calendar),
+            },
+        });
+    }
+
+    public void StartFocus(int minutes = 25)
+    {
+        Notch.Hub.ManualQuietMode = true;
+        _manualTimer.Interval = TimeSpan.FromMinutes(minutes);
+        _manualTimer.Stop(); _manualTimer.Start();
+        Notch.Hub.Upsert("manual-focus", a => { a.Glyph = Glyphs.Moon; a.Accent = Ui.Red; a.Text = "Focus"; a.Detail = $"Quiet for {minutes} minutes"; a.Priority = 15; });
+        Notch.Hub.Notify(Glyphs.Moon, "Focus started", $"Quiet mode for {minutes} minutes", Ui.Red, IslandPriority.Normal, 2, "manual-focus");
+    }
+
+    public void EndFocus()
+    {
+        _manualTimer.Stop();
+        Notch.Hub.ManualQuietMode = false;
+        Notch.Hub.Remove("manual-focus");
+        Notch.Hub.Notify(Glyphs.Moon, "Focus ended", null, Ui.Gray, IslandPriority.Low, 1.5, "manual-focus");
+    }
 
     public override IEnumerable<PaletteCommand> Commands => new[]
     {
+        new PaletteCommand("Start 25-minute focus", Glyphs.Moon, () => StartFocus(25), null, "focus quiet do not disturb"),
+        new PaletteCommand("End focus mode", Glyphs.Moon, EndFocus, null, "focus quiet do not disturb"),
+        new PaletteCommand("Toggle microphone for a meeting", Glyphs.MicOff, () => { Notch.Audio.MicMuted = !Notch.Audio.MicMuted; Notch.Hub.Notify(Notch.Audio.MicGlyph, Notch.Audio.MicMuted ? "Microphone muted" : "Microphone on", "All apps", Notch.Audio.MicMuted ? Ui.Red : Ui.Green, IslandPriority.Normal, 2, "meeting-mic"); }, null, "meeting teams zoom meet mic mute"),
         new PaletteCommand("Open Focus settings", Glyphs.Moon, () => Ui.OpenUrl("ms-settings:quietmomentshome"), null, "dnd do not disturb"),
     };
 }

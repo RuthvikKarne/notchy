@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
@@ -50,6 +51,8 @@ public sealed class SettingsWindow : Window
             ("Appearance", Glyphs.Color, Appearance),
             ("Features", Glyphs.Apps, Features),
             ("Behaviour", Glyphs.Mouse, Behaviour),
+            ("Workspaces", Glyphs.Apps, WorkspacesPage),
+            ("Activity rules", Glyphs.Moon, ActivityRulesPage),
             ("Home", Glyphs.Home, Home),
             ("Tabs", Glyphs.View, Tabs),
             ("Notifications", Glyphs.Bell, Notifications),
@@ -70,6 +73,7 @@ public sealed class SettingsWindow : Window
             ("Connectivity", Glyphs.Bluetooth, Connectivity),
             ("Caffeine", Glyphs.Bolt, Caffeine),
             ("Permissions", Glyphs.Shield, Permissions),
+            ("Diagnostics", Glyphs.Info, Diagnostics),
             ("Developer", Glyphs.Code, Developer),
             ("About", Glyphs.Info, About),
             ($"Quit {AppInfo.Name}", Glyphs.Close, Quit),
@@ -512,6 +516,58 @@ public sealed class SettingsWindow : Window
             Header("Privacy & fullscreen"),
             Toggle($"Hide {AppInfo.Name} from screen capture (OBS, Zoom, Teams, screenshots)", () => b.HideFromScreenCapture, v => b.HideFromScreenCapture = v),
             Toggle("Hide the pill while an app is fullscreen", () => b.HideInFullscreen, v => b.HideInFullscreen = v));
+    }
+
+    private UIElement WorkspacesPage()
+    {
+        var name = new TextBox { MinWidth = 200, Text = "Work" };
+        var list = new StackPanel();
+        void Rebuild()
+        {
+            list.Children.Clear();
+            foreach (var preset in S.Workspaces.ToList())
+            {
+                var item = new StackPanel { Margin = new Thickness(0, 4, 0, 4) };
+                item.Children.Add(Text($"{preset.Name} · {preset.EnabledModules.Count} features · {preset.HomeCards.Count} cards", "Body"));
+                item.Children.Add(Buttons(
+                    Chip("Apply", (_, _) => { WorkspaceProfiles.Apply(preset); Changed(Rebuild); }, Glyphs.Check, accent: true),
+                    Chip("Delete", (_, _) => { WorkspaceProfiles.Delete(preset); Rebuild(); }, Glyphs.Close)));
+                list.Children.Add(item);
+            }
+            if (list.Children.Count == 0) list.Children.Add(Note("No saved workspaces yet."));
+        }
+        var save = Chip("Save current workspace", (_, _) =>
+        {
+            WorkspaceProfiles.Save(name.Text);
+            Rebuild();
+        }, Glyphs.Save, accent: true);
+        Rebuild();
+        return Page(
+            Header("Workspace presets", "Save and restore enabled tabs and your Home card layout for work, study, or gaming."),
+            Row("Preset name", name),
+            Buttons(save),
+            Header("Saved workspaces"),
+            list);
+    }
+
+    private UIElement ActivityRulesPage()
+    {
+        var b = S.Behavior;
+        var focus = Notch.Modules.Get("focus") as FocusModule;
+        return Page(
+            Header("Activity rules", "Suppress low-priority islands while selected apps are open. Process names are checked locally every few seconds."),
+            Field("Quiet while these apps run", () => string.Join(", ", b.QuietWhenProcessesRun), value =>
+            {
+                b.QuietWhenProcessesRun = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(x => Path.GetFileNameWithoutExtension(x)).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                Notch.Modules.Restart("focus");
+            }, hint: "Examples: ms-teams, Zoom, Discord. Leave blank to disable app rules."),
+            Header("Manual focus"),
+            Buttons(
+                Chip("Start 25-minute focus", (_, _) => focus?.StartFocus(25), Glyphs.Moon, accent: true),
+                Chip("End focus", (_, _) => focus?.EndFocus(), Glyphs.Close),
+                Chip("Toggle meeting microphone", (_, _) => { Notch.Audio.MicMuted = !Notch.Audio.MicMuted; }, Glyphs.MicOff)),
+            Note("This rule changes notification quieting only. It does not read window contents or send process data anywhere."));
     }
 
     // ---------------- Home ----------------
@@ -1217,6 +1273,20 @@ public sealed class SettingsWindow : Window
             Status("Start with Windows", S.Behavior.StartWithWindows ? "On" : "Off", S.Behavior.StartWithWindows, "ms-settings:startupapps"),
             Status("Hidden from screen capture", S.Behavior.HideFromScreenCapture ? "Hidden" : "Visible", true, null, "Settings › Behaviour"),
             Status("Local developer API", api ? "Listening on 127.0.0.1" : "Off", true, null, "Settings › Developer"));
+    }
+
+    private UIElement Diagnostics()
+    {
+        var displays = System.Windows.Forms.Screen.AllScreens;
+        var details = $"App: {AppInfo.Name} {AppInfo.Version}\nWindows: {Environment.OSVersion.VersionString}\n.NET: {Environment.Version}\nDisplays: {displays.Length}\nDeveloper API: {(Notch.DeveloperApi.IsRunning ? "running" : Notch.DeveloperApi.Error ?? "off")}\nSettings: {Paths.SettingsFile}\nLog: {Log.FilePath}";
+        return Page(
+            Header("Diagnostics", "Copy a small local system summary when asking for help. It contains no clipboard contents or document data."),
+            Note(details),
+            Buttons(
+                Chip("Copy diagnostics", (_, _) => { Clipboard.SetText(details); Notch.Hub.Notify(Glyphs.Copy, "Diagnostics copied", null, Ui.Green); }, Glyphs.Copy, accent: true),
+                Chip("Open log", (_, _) => Ui.OpenUrl(Log.FilePath), Glyphs.Document)),
+            Header("Troubleshooting"),
+            Note("If the notch is missing, check Settings › Behaviour and Settings › Displays. If a feature fails, copy the diagnostics above and include the latest error lines from the log."));
     }
 
     // ---------------- Developer ----------------
